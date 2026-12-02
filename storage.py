@@ -1,8 +1,21 @@
 import json
+import datetime
 from pathlib import Path
 
 current_folder = Path(__file__).resolve().parent
 path = current_folder/'tasks.json'
+
+def id():
+    data = load_data()
+    tasks = data.get('tasks', [])
+    list_id = [u["id"] for u in tasks]
+
+    if not list_id:
+        new_id = 1
+    else:
+        new_id = max(list_id) + 1
+
+    return new_id
 
 def load_data() -> dict:
 
@@ -20,12 +33,14 @@ def load_data() -> dict:
 def add_task(task) -> None:
     
     data = load_data()
-    id = len(data["tasks"]) + 1
-    new_task = dict(id=id, task=task, done= False)
+    task_id = id()
+    now = datetime.datetime.now().isoformat()
+
+    new_task = dict(id=task_id, time=now, task=task, done= False)
 
     data.setdefault("tasks", []).append(new_task)
 
-    print(f'Added task:\n\{new_task}')
+    print(f'Added task:\n{new_task}')
     save_data(data)
 
 def save_data(data) -> None:
@@ -36,4 +51,16 @@ def save_data(data) -> None:
 
     print(f'Saved data:\n{data}')
 
-add_task("prova")
+def update_status(target_id, new_status) -> None:
+
+    data = load_data()
+    tasks = data.get('tasks', [])
+
+    for task in tasks:
+        if task["id"] == target_id:
+            task["done"] = new_status
+            break
+
+    save_data(data)
+
+update_status(2, True)
