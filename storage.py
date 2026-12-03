@@ -63,4 +63,14 @@ def update_status(target_id, new_status) -> None:
 
     save_data(data)
 
-update_status(2, True)
+def delete_task(target_id) -> None:
+
+    data = load_data()
+    tasks = data.get('tasks', [])
+
+    for task in tasks:
+        if task["id"] == target_id:
+            tasks.remove(task)
+            break
+
+    save_data(data)
